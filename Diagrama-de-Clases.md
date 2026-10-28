@@ -2,7 +2,8 @@
 classDiagram
     direction TB
 
-    subgraph conexion [paquete: conexion]
+    subgraph conexion
+        direction TB
         class ConexionH2 {
             - String URL
             - String USER
@@ -12,7 +13,8 @@ classDiagram
         }
     end
 
-    subgraph dto [paquete: dto]
+    subgraph dto
+        direction TB
         class JugadorDTO {
             - int id
             - String nombre
@@ -44,7 +46,8 @@ classDiagram
         }
     end
 
-    subgraph dao [paquete: dao]
+    subgraph dao
+        direction TB
         class JugadorDAO {
             <<interface>>
             + guardar(JugadorDTO) boolean
@@ -83,7 +86,8 @@ classDiagram
         }
     end
 
-    subgraph logica [paquete: logica]
+    subgraph logica
+        direction TB
         class JuegoLogica {
             - JugadorDTO jugadorActual
             - PalabraDTO palabraSecreta
@@ -108,7 +112,8 @@ classDiagram
         }
     end
 
-    subgraph ui [paquete: ui]
+    subgraph ui
+        direction TB
         class MenuConsola {
             - GestorJuego gestorJuego
             + iniciar() void
