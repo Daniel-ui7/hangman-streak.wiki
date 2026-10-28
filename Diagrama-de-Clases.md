@@ -2,8 +2,7 @@
 classDiagram
     direction TB
 
-    subgraph conexion
-        direction TB
+    namespace conexion {
         class ConexionH2 {
             - String URL
             - String USER
@@ -11,14 +10,16 @@ classDiagram
             + obtenerConexion() Connection
             + inicializarBaseDeDatos() void
         }
-    end
+    }
 
-    subgraph dto
-        direction TB
+    namespace dto {
         class JugadorDTO {
             - int id
             - String nombre
-            + getters/setters()
+            + getId() int
+            + setId(int)
+            + getNombre() String
+            + setNombre(String)
         }
         class PalabraDTO {
             - int id
@@ -44,10 +45,9 @@ classDiagram
             - LocalDateTime fecha
             + getters/setters()
         }
-    end
+    }
 
-    subgraph dao
-        direction TB
+    namespace dao {
         class JugadorDAO {
             <<interface>>
             + guardar(JugadorDTO) boolean
@@ -84,10 +84,9 @@ classDiagram
             + obtenerHistorialPorJugador(...)
             + obtenerRanking(...)
         }
-    end
+    }
 
-    subgraph logica
-        direction TB
+    namespace logica {
         class JuegoLogica {
             - JugadorDTO jugadorActual
             - PalabraDTO palabraSecreta
@@ -110,15 +109,14 @@ classDiagram
             + finalizarPartida(JuegoLogica) PartidaDTO
             + verRanking() List~RankingDTO~
         }
-    end
+    }
 
-    subgraph ui
-        direction TB
+    namespace ui {
         class MenuConsola {
             - GestorJuego gestorJuego
             + iniciar() void
         }
-    end
+    }
 
     JugadorDAO <|.. JugadorDAOJDBC : implementa
     PalabraDAO <|.. PalabraDAOJDBC : implementa
