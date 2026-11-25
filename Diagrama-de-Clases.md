@@ -1,3 +1,7 @@
+# Diagrama de Clases - Hangman Streak
+
+A continuación se presenta la arquitectura técnica del sistema dividida por paquetes (*namespaces*) aplicando los patrones **DAO**, **DTO** y separación de responsabilidades:
+
 ```mermaid
 classDiagram
     direction TB
@@ -16,17 +20,30 @@ classDiagram
         class JugadorDTO {
             - int id
             - String nombre
-            + getId() int
-            + setId(int)
-            + getNombre() String
-            + setNombre(String)
+            + JugadorDTO()
+            + JugadorDTO(int, String)
+            + JugadorDTO(String)
+            + obtenerId() int
+            + establecerId(int) void
+            + obtenerNombre() String
+            + establecerNombre(String) void
         }
         class PalabraDTO {
             - int id
             - String palabra
             - String categoria
             - String dificultad
-            + getters/setters()
+            + PalabraDTO()
+            + PalabraDTO(int, String, String, String)
+            + PalabraDTO(String, String, String)
+            + obtenerId() int
+            + establecerId(int) void
+            + obtenerPalabra() String
+            + establecerPalabra(String) void
+            + obtenerCategoria() String
+            + establecerCategoria(String) void
+            + obtenerDificultad() String
+            + establecerDificultad(String) void
         }
         class PartidaDTO {
             - int id
@@ -36,14 +53,18 @@ classDiagram
             - String resultado
             - int puntaje
             - LocalDateTime fecha
-            + getters/setters()
+            + PartidaDTO()
+            + PartidaDTO(int, String, int, String, int)
+            + obtener/establecer()
         }
         class RankingDTO {
             - int posicion
             - String nombreJugador
             - int puntaje
             - LocalDateTime fecha
-            + getters/setters()
+            + RankingDTO()
+            + RankingDTO(int, String, int, LocalDateTime)
+            + obtener/establecer()
         }
     }
 
@@ -67,22 +88,19 @@ classDiagram
             + obtenerRanking() List~RankingDTO~
         }
         class JugadorDAOJDBC {
-            - Connection conexion
-            + guardar(...)
-            + buscarPorNombre(...)
-            + listarTodos(...)
+            + guardar(JugadorDTO) boolean
+            + buscarPorNombre(String) JugadorDTO
+            + listarTodos() List~JugadorDTO~
         }
         class PalabraDAOJDBC {
-            - Connection conexion
-            + obtenerAlAzar(...)
-            + agregar(...)
-            + listar(...)
+            + obtenerAlAzar(String, String) PalabraDTO
+            + agregar(PalabraDTO) boolean
+            + listar() List~PalabraDTO~
         }
         class PartidaDAOJDBC {
-            - Connection conexion
-            + guardar(...)
-            + obtenerHistorialPorJugador(...)
-            + obtenerRanking(...)
+            + guardar(PartidaDTO) boolean
+            + obtenerHistorialPorJugador(int) List~PartidaDTO~
+            + obtenerRanking() List~RankingDTO~
         }
     }
 
@@ -90,10 +108,10 @@ classDiagram
         class JuegoLogica {
             - JugadorDTO jugadorActual
             - PalabraDTO palabraSecreta
-            - String letrasAdivinadas
+            - Set~Character~ letrasAdivinadas
             - int errores
             - int MAX_ERRORES
-            + iniciarPartida(...)
+            + JuegoLogica(JugadorDTO, PalabraDTO)
             + intentarLetra(char) boolean
             + estaTerminada() boolean
             + esVictoria() boolean
@@ -104,6 +122,7 @@ classDiagram
             - JugadorDAO jugadorDAO
             - PalabraDAO palabraDAO
             - PartidaDAO partidaDAO
+            + GestorJuego()
             + registrarJugador(String) JugadorDTO
             + seleccionarPalabra(String, String) PalabraDTO
             + finalizarPartida(JuegoLogica) PartidaDTO
@@ -114,19 +133,36 @@ classDiagram
     namespace ui {
         class MenuConsola {
             - GestorJuego gestorJuego
+            - Scanner scanner
+            + MenuConsola()
             + iniciar() void
         }
     }
 
+    %% Implementaciones de interfaces DAO
     JugadorDAO <|.. JugadorDAOJDBC : implementa
     PalabraDAO <|.. PalabraDAOJDBC : implementa
     PartidaDAO <|.. PartidaDAOJDBC : implementa
-    
+
+    %% Flujo principal entre capas
     MenuConsola --> GestorJuego
     GestorJuego --> JugadorDAO
     GestorJuego --> PalabraDAO
     GestorJuego --> PartidaDAO
     GestorJuego ..> JuegoLogica : usa
+
+    %% Dependencias hacia los DTO
+    JugadorDAO ..> JugadorDTO : usa
+    PalabraDAO ..> PalabraDTO : usa
+    PartidaDAO ..> PartidaDTO : usa
+    PartidaDAO ..> RankingDTO : usa
+    JuegoLogica --> JugadorDTO
+    JuegoLogica --> PalabraDTO
+    GestorJuego ..> PartidaDTO : genera
+    GestorJuego ..> RankingDTO : consulta
+
+    %% Conexión a base de datos
     JugadorDAOJDBC ..> ConexionH2 : usa
     PalabraDAOJDBC ..> ConexionH2 : usa
     PartidaDAOJDBC ..> ConexionH2 : usa
+```
